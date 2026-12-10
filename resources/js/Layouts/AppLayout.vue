@@ -21,6 +21,7 @@ const cart = useCartStore();
                 <template v-if="$page.props.auth.user">
                     <span class="text-sm text-gray-600">
                         สวัสดี {{ $page.props.auth.user.name }}
+                        ({{ $page.props.auth.user.role === 'owner' ? 'เจ้าของ' : 'พนักงาน' }})
                     </span>
 
                     <Link href="/figures/create"

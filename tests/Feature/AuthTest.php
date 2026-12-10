@@ -41,3 +41,14 @@ test('ออกจากระบบได้', function () {
 
     $this->assertGuest();
 });
+
+test('ทุกหน้าส่งชื่อและตำแหน่งของผู้ใช้ที่ล็อกอิน', function () {
+    $owner = User::factory()->owner()->create(['name' => 'Benz']);
+
+    $this->actingAs($owner)
+        ->get('/figures')
+        ->assertInertia(fn ($page) => $page
+            ->where('auth.user.name', 'Benz')
+            ->where('auth.user.role', 'owner')
+        );
+});
