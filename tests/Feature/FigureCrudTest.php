@@ -4,7 +4,7 @@ use App\Models\Figure;
 use App\Models\User;
 
 beforeEach(function () {
-    $this->user = User::factory()->create();
+    $this->user = User::factory()->owner()->create();
 });
 
 // ───────── เพิ่ม (Create) ─────────
@@ -106,4 +106,53 @@ test('คนที่ไม่ได้ล็อกอิน แก้ไขส�
     ])->assertRedirect('/login');
 
     expect($figure->fresh()->price)->toBe(100);
+});
+
+// ───────── สิทธิ์ตามบทบาท ─────────
+
+test('พนักงานแก้ไขสินค้าได้', function () {
+    $staff = User::factory()->create();
+    $figure = Figure::factory()->create(['stock' => 10]);
+
+    $this->actingAs($staff)
+        ->put("/figures/{$figure->id}", [
+            'name'  => $figure->name,
+            'price' => $figure->price,
+            'stock' => 8,
+        ])
+        ->assertRedirect("/figures/{$figure->id}");
+
+    expect($figure->fresh()->stock)->toBe(8);
+});
+
+test('พนักงานลบสินค้าไม่ได้', function () {
+    $staff = User::factory()->create();
+    $figure = Figure::factory()->create();
+
+    $this->actingAs($staff)
+        ->delete("/figures/{$figure->id}")
+        ->assertForbidden();
+
+    $this->assertModelExists($figure);
+});
+
+test('หน้ารายละเอียดส่งสิทธิ์ถูกต้องตามบทบาท', function () {
+    $figure = Figure::factory()->create();
+    $staff = User::factory()->create();
+
+    // เจ้าของ: แก้ได้ ลบได้
+    $this->actingAs($this->user)
+        ->get("/figures/{$figure->id}")
+        ->assertInertia(fn ($page) => $page
+            ->where('can.update', true)
+            ->where('can.delete', true)
+        );
+
+    // พนักงาน: แก้ได้ ลบไม่ได้
+    $this->actingAs($staff)
+        ->get("/figures/{$figure->id}")
+        ->assertInertia(fn ($page) => $page
+            ->where('can.update', true)
+            ->where('can.delete', false)
+        );
 });

@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use App\Models\Figure;
 use Inertia\Inertia;
 use App\Http\Requests\FigureRequest;
+use Illuminate\Support\Facades\Gate;
 
 class FigureController extends Controller
 {
@@ -45,16 +46,24 @@ class FigureController extends Controller
     {
         return Inertia::render('Figures/Show', [
             'figure' => $figure->load('variations'),
+            'can' => [
+                'update' => Gate::allows('update', $figure),
+                'delete' => Gate::allows('delete', $figure),
+            ],
         ]);
     }
 
-    public function create()
+        public function create()
     {
+        Gate::authorize('create', Figure::class);
+
         return Inertia::render('Figures/Create');
     }
 
     public function store(FigureRequest $request)
     {
+        Gate::authorize('create', Figure::class);
+
         Figure::create($request->validated());
 
         return redirect('/figures');
@@ -62,6 +71,8 @@ class FigureController extends Controller
 
     public function edit(Figure $figure)
     {
+        Gate::authorize('update', $figure);
+
         return Inertia::render('Figures/Edit', [
             'figure' => $figure,
         ]);
@@ -69,6 +80,8 @@ class FigureController extends Controller
 
     public function update(FigureRequest $request, Figure $figure)
     {
+        Gate::authorize('update', $figure);
+
         $figure->update($request->validated());
 
         return redirect('/figures/' . $figure->id);
@@ -76,6 +89,8 @@ class FigureController extends Controller
 
     public function destroy(Figure $figure)
     {
+        Gate::authorize('delete', $figure);
+
         $figure->delete();
 
         return redirect('/figures');

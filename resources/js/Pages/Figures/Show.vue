@@ -5,6 +5,7 @@ import { useCartStore } from '../../stores/cart';
 
 const props = defineProps({
     figure: Object,
+    can: Object,
 });
 
 const cart = useCartStore();
@@ -45,16 +46,21 @@ function destroy() {
                     🛒 ใส่ตะกร้า
                 </button>
 
-                <template v-if="$page.props.auth.user">
-                    <Link :href="`/figures/${figure.id}/edit`"
-                          class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg">
-                        ✏️ แก้ไข
-                    </Link>
-                    <button @click="destroy"
-                            class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg">
-                        🗑️ ลบ
-                    </button>
-                </template>
+                <Link
+                    v-if="can.update"
+                    :href="`/figures/${figure.id}/edit`"
+                    class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg"
+                >
+                    ✏️ แก้ไข
+                </Link>
+
+                <button
+                    v-if="can.delete"
+                    @click="destroy"
+                    class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg"
+                >
+                    🗑️ ลบ
+                </button>
             </div>
 
             <template v-if="figure.variations.length > 0">
