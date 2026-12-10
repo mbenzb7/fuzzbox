@@ -1,58 +1,80 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# 🧸 Fuzz box
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Inventory and catalog system for **Fuzz box**, a second-hand figure and collectible shop on Shopee.
+Built to learn Laravel + Vue.js step by step, using real product data from the shop.
 
-## About Laravel
+## ✨ Features
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- **Product catalog** with real-time search, in-stock filter, sorting and pagination (server-side)
+- **Product variations** (one product → many options), imported from a Shopee export file
+- **Admin CRUD** for products with validation and Thai error messages
+- **Authentication** — only the shop owner can add, edit or delete products
+- **Shopping cart** that persists across pages and browser refresh (Pinia + localStorage)
+- **Shopee import command** — `php artisan shopee:import` reads the Shopee CSV export and creates or updates products and variations
+- **Automated tests** with Pest (21 tests)
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## 🛠️ Tech Stack
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+| Layer    | Technology                                   |
+|----------|----------------------------------------------|
+| Backend  | Laravel 13, PHP 8.5, SQLite                  |
+| Frontend | Vue 3 (Composition API), Inertia.js, Pinia   |
+| Styling  | Tailwind CSS                                 |
+| Testing  | Pest                                         |
+| Tooling  | Vite, Laravel Herd                           |
 
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## 🚀 Getting Started
 
 ```bash
-composer require laravel/boost --dev
+git clone https://github.com/mbenzb7/fuzzbox.git
+cd fuzzbox
 
-php artisan boost:install
+composer install
+npm install
+
+cp .env.example .env
+php artisan key:generate
+php artisan migrate
+
+npm run dev
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Then open the site with Laravel Herd, or run `php artisan serve`.
 
-## Contributing
+### Create an admin user
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```bash
+php artisan tinker
+```
 
-## Code of Conduct
+```php
+App\Models\User::create(['name' => 'Admin', 'email' => 'admin@example.com', 'password' => 'your-password']);
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### Import products from Shopee
 
-## Security Vulnerabilities
+Export the "sales info" file from Shopee Seller Center, save it as **CSV UTF-8**, then run:
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+php artisan shopee:import path/to/shopee.csv
+```
 
-## License
+The command can be run again at any time — it updates existing products instead of duplicating them.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## 🧪 Running Tests
+
+```bash
+php artisan test
+```
+
+## 📚 What I Learned
+
+- Laravel routing, controllers, Eloquent ORM, one-to-many relationships, migrations and Form Requests
+- Authentication and route protection with middleware
+- Writing custom Artisan commands to import real-world data
+- Vue 3 components, props/emits and computed properties
+- Building a single-page app with Inertia.js while keeping Laravel's routing and validation
+- Global state management with Pinia
+- Server-side search and pagination
+- Feature testing with Pest and model factories
+- Git workflow with branches
