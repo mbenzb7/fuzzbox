@@ -47,6 +47,6 @@ const cart = useCartStore();
     </main>
 
     <footer class="text-center text-sm text-gray-500 py-6">
-        © 2026 Fuzz box · ร้านโมเดลฟิกเกอร์มือสองของเบนซ์
+        © 2026 Fuzz box · v1.0
     </footer>
 </template>
