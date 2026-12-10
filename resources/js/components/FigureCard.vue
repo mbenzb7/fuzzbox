@@ -1,15 +1,28 @@
 <script setup>
+import { computed } from 'vue';
 import { Link } from '@inertiajs/vue3';
 
-defineProps({
+const props = defineProps({
     figure: Object,
 });
 
 const emit = defineEmits(['add-to-cart']);
+
+const isNew = computed(() => {
+    const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+    return new Date(props.figure.created_at).getTime() > sevenDaysAgo;
+});
 </script>
 
 <template>
     <div class="bg-white rounded-lg shadow p-4 hover:shadow-lg transition flex flex-col">
+        <span
+            v-if="isNew"
+            class="self-start text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full mb-2"
+        >
+            🆕 สินค้าใหม่
+        </span>
+        
         <Link :href="`/figures/${figure.id}`" class="font-semibold mb-2 hover:underline">
             {{ figure.name }}
         </Link>
