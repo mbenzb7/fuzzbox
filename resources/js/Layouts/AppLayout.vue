@@ -23,6 +23,13 @@ const cart = useCartStore();
                         สวัสดี {{ $page.props.auth.user.name }}
                         ({{ $page.props.auth.user.role === 'owner' ? 'เจ้าของ' : 'พนักงาน' }})
                     </span>
+                    <Link
+                        v-if="$page.props.auth.user.role === 'owner'"
+                        href="/dashboard"
+                        class="text-sm text-gray-700 hover:underline"
+                    >
+                        📊 Dashboard
+                    </Link>
                     <Link href="/orders" class="text-sm text-gray-700 hover:underline">🧾 ออเดอร์</Link>
                     <Link href="/figures/create"
                           class="bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded-lg">

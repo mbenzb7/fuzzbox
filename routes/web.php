@@ -1,9 +1,10 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\FigureController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\FigureController;
 use App\Http\Controllers\OrderController;
+use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/figures');
 
@@ -11,6 +12,18 @@ Route::redirect('/', '/figures');
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login')->middleware('guest');
 Route::post('/login', [AuthController::class, 'login'])->middleware('guest');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+// 🛒 ตะกร้า + สั่งซื้อ (ทุกคน)
+Route::inertia('/cart', 'Cart');
+Route::post('/orders', [OrderController::class, 'store']);
+
+// 🔒 หลังร้าน (ต้องล็อกอิน)
+Route::middleware('auth')->group(function () {
+    Route::get('/dashboard', DashboardController::class);
+    Route::get('/orders', [OrderController::class, 'index']);
+    Route::get('/orders/{order}', [OrderController::class, 'show']);
+    Route::patch('/orders/{order}/status', [OrderController::class, 'updateStatus']);
+});
 
 // 🔒 จัดการสินค้า (ต้องล็อกอิน)
 Route::resource('figures', FigureController::class)
@@ -20,13 +33,3 @@ Route::resource('figures', FigureController::class)
 // 🌍 ดูสินค้า (ทุกคน)
 Route::resource('figures', FigureController::class)
     ->only(['index', 'show']);
-
-Route::post('/orders', [OrderController::class, 'store']);
-
-Route::inertia('/cart', 'Cart');
-
-Route::middleware('auth')->group(function () {
-    Route::get('/orders', [OrderController::class, 'index']);
-    Route::get('/orders/{order}', [OrderController::class, 'show']);
-    Route::patch('/orders/{order}/status', [OrderController::class, 'updateStatus']);
-});
