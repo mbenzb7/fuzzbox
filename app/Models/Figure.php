@@ -2,12 +2,12 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;   // 👈 เพิ่ม
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Figure extends Model
 {
-    use HasFactory;                                       // 👈 เพิ่ม
+    use HasFactory;
 
     protected $fillable = ['shopee_id', 'name', 'price', 'stock'];
 
@@ -15,4 +15,9 @@ class Figure extends Model
     {
         return $this->hasMany(Variation::class);
     }
-}
+
+    public function orderItems()
+    {
+        return $this->hasMany(OrderItem::class);
+    }
+}   // 👈 วงเล็บปิด class ต้องอยู่ล่างสุด

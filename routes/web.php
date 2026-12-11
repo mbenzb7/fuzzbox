@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\FigureController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\OrderController;
 
 Route::redirect('/', '/figures');
 
@@ -19,3 +20,13 @@ Route::resource('figures', FigureController::class)
 // 🌍 ดูสินค้า (ทุกคน)
 Route::resource('figures', FigureController::class)
     ->only(['index', 'show']);
+
+Route::post('/orders', [OrderController::class, 'store']);
+
+Route::inertia('/cart', 'Cart');
+
+Route::middleware('auth')->group(function () {
+    Route::get('/orders', [OrderController::class, 'index']);
+    Route::get('/orders/{order}', [OrderController::class, 'show']);
+    Route::patch('/orders/{order}/status', [OrderController::class, 'updateStatus']);
+});
