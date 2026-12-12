@@ -99,6 +99,19 @@ php artisan test
 
 Tests run on an in-memory SQLite database, so your real data is never touched.
 
+## 🔌 API
+
+Get a token by logging in, then send it in the `Authorization: Bearer <token>` header.
+
+| Method | Endpoint | Description | Auth |
+|---|---|---|---|
+| POST | `/api/login` | Log in and receive a token | – |
+| POST | `/api/logout` | Revoke the current token | ✅ |
+| GET | `/api/figures` | List products (search, pagination) | – |
+| GET | `/api/figures/{id}` | Product detail with variations | – |
+| POST | `/api/orders` | Place an order | ✅ |
+| GET | `/api/orders` | List my orders | ✅ |
+
 ## 📚 What I Learned
 
 - Laravel routing, controllers, Eloquent ORM, relationships, migrations and Form Requests
