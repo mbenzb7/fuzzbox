@@ -48,6 +48,18 @@ class HandleInertiaRequests extends Middleware
             'flash' => [
                 'success' => $request->session()->get('success'),
             ],
+            'notifications' => fn () => $request->user()
+                ? [
+                    'unread' => $request->user()->unreadNotifications()->count(),
+                    'latest' => $request->user()->notifications()->latest()->take(5)->get()
+                        ->map(fn ($n) => [
+                            'id'         => $n->id,
+                            'message'    => $n->data['message'],
+                            'read'       => $n->read_at !== null,
+                            'created_at' => $n->created_at,
+                        ]),
+                ]
+                : null,
         ];
     }
 }

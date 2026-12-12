@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FigureController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OrderController;
 use Illuminate\Support\Facades\Route;
 
@@ -23,6 +24,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/orders', [OrderController::class, 'index']);
     Route::get('/orders/{order}', [OrderController::class, 'show']);
     Route::patch('/orders/{order}/status', [OrderController::class, 'updateStatus']);
+    Route::post('/notifications/read-all', [NotificationController::class, 'readAll']);
+    Route::post('/notifications/{id}', [NotificationController::class, 'open']);
 });
 
 // 🔒 จัดการสินค้า (ต้องล็อกอิน)
@@ -33,3 +36,12 @@ Route::resource('figures', FigureController::class)
 // 🌍 ดูสินค้า (ทุกคน)
 Route::resource('figures', FigureController::class)
     ->only(['index', 'show']);
+
+if (app()->isLocal()) {
+    Route::get('/dev/mail-preview', function () {
+        $order = App\Models\Order::latest()->firstOrFail();
+        $owner = App\Models\User::where('role', 'owner')->firstOrFail();
+
+        return (new App\Notifications\NewOrderPlaced($order))->toMail($owner);
+    });
+}

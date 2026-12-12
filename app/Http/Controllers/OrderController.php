@@ -11,6 +11,10 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
+use App\Models\User;
+use App\Notifications\NewOrderPlaced;
+use Illuminate\Support\Facades\Notification;
+use App\Notifications\LowStockAlert;
 
 class OrderController extends Controller
 {
@@ -74,7 +78,9 @@ class OrderController extends Controller
 
     public function store(StoreOrderRequest $request)
     {
-        $order = DB::transaction(function () use ($request) {
+        $lowStock = [];
+
+        $order = DB::transaction(function () use ($request, &$lowStock) {
             $order = Order::create([
                 'customer_name'  => $request->validated('customer_name'),
                 'customer_phone' => $request->validated('customer_phone'),
@@ -91,7 +97,13 @@ class OrderController extends Controller
                     ]);
                 }
 
+                $wasAbove = $figure->stock > Figure::LOW_STOCK;
+
                 $figure->decrement('stock', $line['quantity']);
+
+                if ($wasAbove && $figure->stock <= Figure::LOW_STOCK) {
+                    $lowStock[] = $figure;
+                }
 
                 $order->items()->create([
                     'figure_id' => $figure->id,
@@ -107,6 +119,14 @@ class OrderController extends Controller
 
             return $order;
         });
+
+        $owners = User::where('role', 'owner')->get();
+
+        Notification::send($owners, new NewOrderPlaced($order));
+
+        foreach ($lowStock as $figure) {
+            Notification::send($owners, new LowStockAlert($figure));
+        }
 
         return redirect('/figures')
             ->with('success', "สั่งซื้อสำเร็จ! เลขที่ออเดอร์ #{$order->id} ร้านจะติดต่อกลับทางเบอร์โทรที่ให้ไว้");

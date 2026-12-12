@@ -9,6 +9,8 @@ class Figure extends Model
 {
     use HasFactory;
 
+    public const LOW_STOCK = 2;
+
     protected $fillable = ['shopee_id', 'name', 'price', 'stock'];
 
     public function variations()

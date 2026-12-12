@@ -1,6 +1,7 @@
 <script setup>
 import { Link } from '@inertiajs/vue3';
 import { useCartStore } from '../stores/cart';
+import NotificationBell from '../components/NotificationBell.vue';
 
 const cart = useCartStore();
 </script>
@@ -19,6 +20,7 @@ const cart = useCartStore();
                     🛒 {{ cart.count }} ชิ้น · ฿{{ cart.total.toLocaleString() }}
                 </Link>
                 <template v-if="$page.props.auth.user">
+                    <NotificationBell />
                     <span class="text-sm text-gray-600">
                         สวัสดี {{ $page.props.auth.user.name }}
                         ({{ $page.props.auth.user.role === 'owner' ? 'เจ้าของ' : 'พนักงาน' }})

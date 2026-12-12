@@ -18,7 +18,7 @@ class DashboardController extends Controller
             'stats'     => $this->stats(),
             'daily'     => $this->dailySales(),
             'top'       => $this->topProducts(),
-            'low_stock' => Figure::where('stock', '<=', 2)
+            'low_stock' => Figure::where('stock', '<=', Figure::LOW_STOCK)
                 ->orderBy('stock')
                 ->limit(10)
                 ->get(['id', 'name', 'stock']),
